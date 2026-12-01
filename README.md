@@ -7,6 +7,8 @@
     <h2>Proyectos</h2>
 </div>
 
+- [Proyecto: Juego de esquivar pelotas](proyecto1/README.md)
+
 <div align="center">
     <h2>Evaluaciones</h2>
 </div>
@@ -26,7 +28,7 @@
 - [Análisis de dataset en Excel](dataset_excel/README.md)
 - [Dataset: pelotas rebotantes](dataset_pelotas_rebotantes/README.md)
 - [Comparación de Eigenfaces, Fisherfaces y LBPH](eigenfaces_fisherfaces_LBPH/README.md)
-- [Ejercicios de lógica](ejecicios_logica/README.md)
+- [Ejercicios de lógica: Reinas, Josephus, Monges y Canívales ...](ejecicios_logica/README.md)
 - [Entrenamiento de Eigenfaces](entrenar_eigenfaces/README.md)
 - [Dataset con Haar Cascade](haarcascade_dataset/README.md)
 - [Juego modificado con árbol de decisión](juego_modificado_arbol/README.md)
