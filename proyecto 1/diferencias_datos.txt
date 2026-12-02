@@ -1,0 +1,46 @@
+DIFERENCIAS ENTRE LOS DATOS GUARDADOS PARA AMBOS MODELOS
+=========================================================
+
+Cuando exportas los datos (tecla C), el juego guarda DOS archivos distintos:
+1. datos_esquivar.csv       -> Para el Árbol de Decisión
+2. datos_esquivar_mlp.csv   -> Para el Perceptrón Multicapa (Red Neuronal / MLP)
+
+Aunque ambos archivos salen de la misma partida y tienen las mismas filas
+(cada fila es un instante del juego y la acción que tomaste), los números
+guardados adentro son diferentes por cómo aprende cada modelo:
+
+
+1. datos_esquivar.csv (Árbol de Decisión)
+-----------------------------------------
+- Qué guarda: Los números CRUDOS (reales) tal como ocurrieron en la pantalla.
+  Por ejemplo:
+    * player_x = 640.0 (píxeles)
+    * ball1_dx = -315.0 (píxeles de distancia)
+    * ball1_vx = 5.2 (velocidad)
+- Además incluye move_dx, move_dy y accion (0 a 8).
+- ¿Por qué así?: El Árbol de Decisión solo hace preguntas de "mayor o menor"
+  (ejemplo: "¿ball1_dx < -100?"). No le importa si una columna mide píxeles
+  (números grandes hasta 1280) y otra mide velocidades (números chicos de 3 a 7).
+  Cada columna se evalúa por separado.
+
+
+2. datos_esquivar_mlp.csv (Perceptrón Multicapa / MLP)
+------------------------------------------------------
+- Qué guarda: Los mismos 12 datos de entrada, pero ESCALADOS / NORMALIZADOS
+  (usando StandardScaler) y la columna objetivo "accion".
+  Con StandardScaler, cada número se transforma para que su promedio sea 0
+  y su rango típico esté cerca de -1 a +1 (por ejemplo: -0.84, 1.23, 0.05).
+- ¿Por qué así?: Una red neuronal (MLP) multiplica cada entrada por un "peso"
+  y suma todo junto. Si player_x vale 640 y ball1_vx vale 5, la red le haría
+  mucho más caso al 640 solo por ser un número grande, ignorando la velocidad.
+  Al normalizar todos los datos a la misma escala, todas las variables tienen
+  la misma importancia y la red aprende bien y rápido.
+
+
+RESUMEN RÁPIDO PARA EXPLICAR EN CLASE
+-------------------------------------
+- Árbol de Decisión: usa datos CRUDOS (píxeles y velocidades reales).
+  Solo guarda las reglas de decisión del árbol.
+- Perceptrón Multicapa (MLP): usa datos NORMALIZADOS (centrados en 0).
+  Además de la red neuronal, necesita guardar el escalador (StandardScaler)
+  para transformar los datos nuevos de la misma manera al jugar en modo Auto.
