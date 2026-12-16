@@ -1,0 +1,76 @@
+# Datasets locales (en cualquier subcarpeta)
+dataset/
+datasets/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+ENV/
+.conda/
+.tox/
+.nox/
+
+# Cachés y archivos generados por Python y Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+.huggingface/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Modelos entrenados y checkpoints
+modelos/
+models/
+checkpoints/
+checkpoint-*/
+*.keras
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+
+# Registros de ejecución y entrenamiento
+registros/
+logs/
+runs/
+events.out.tfevents.*
+*.log
+*.pid
+
+# Variables de entorno y secretos locales
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Configuración local del editor
+.vscode/
+.idea/
+
+# Temporales y archivos del sistema
+*.tmp
+*.temp
+*.part
+*.swp
+*.swo
+*~
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Videos de entrada y fotogramas extraídos
+/videos/
+fotogramas_extraidos/

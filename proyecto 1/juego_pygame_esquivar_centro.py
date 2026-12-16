@@ -1,11 +1,4 @@
-
 #!/usr/bin/env python3
-"""
-Cascarón: esquivar con movimiento en 8 direcciones + registro de datos.
-
-
-"""
-
 from __future__ import annotations
 
 import csv
@@ -174,14 +167,12 @@ class Juego:
         self.frame_i = 0
         self.frame_tick = 0
 
-        # Modelos de IA: Árbol de Decisión y Perceptrón Multicapa (MLP)
+        # Hueco para el modelo: los alumnos lo conectan
         self.modelo_arbol = None
         self.modelo_mlp = None
         self.scaler_mlp = None
-        self.tipo_modelo = "arbol"  # "arbol" o "mlp"
+        self.tipo_modelo = "arbol"  
         self.modelo_entrenado = False
-        self.btn_arbol = pygame.Rect(0, 0, 1, 1)
-        self.btn_mlp = pygame.Rect(0, 0, 1, 1)
 
         self.jugador = pygame.Rect(0, 0, *self.player_size)
         self.pelotas: List[Pelota] = []
@@ -207,7 +198,7 @@ class Juego:
         self.ball_img = load(os.path.join(sp, "purple_ball.png"), self.ball_size, (160, 100, 255))
         self.ball_img2 = self.ball_img.copy()
         self.ball_img2.fill((255, 120, 40, 80), special_flags=pygame.BLEND_RGBA_ADD)
-        self.fondo = load(os.path.join(gm, "fondo2.png"), (self.w, self.h), (30, 35, 50))
+        self.fondo = load(os.path.join(gm, "fondo.jpg"), (self.w, self.h), (30, 35, 50))
 
     def _reset(self) -> None:
         self.jugador.center = (self.w // 2, self.h // 2)
@@ -316,7 +307,7 @@ class Juego:
     def registrar(self, move_dx: int, move_dy: int) -> None:
         self.datos.append(self.construir_sample(move_dx, move_dy))
 
-    def _sample_a_x(self, s: Sample) -> List[float]:
+    def _entradas_ia(self, s: Sample) -> List[float]:
         return [
             s.ball1_dx, s.ball1_dy, s.ball1_vx, s.ball1_vy,
             s.ball2_dx, s.ball2_dy, s.ball2_vx, s.ball2_vy,
@@ -335,7 +326,7 @@ class Juego:
                 w.writerow(asdict(s))
 
         # Versión escalada para el Perceptrón Multicapa (MLP)
-        X = [self._sample_a_x(s) for s in self.datos]
+        X = [self._entradas_ia(s) for s in self.datos]
         X_scaled = StandardScaler().fit_transform(X)
         ruta_mlp = os.path.join(base, "datos_esquivar_mlp.csv")
         cols_mlp = FEATURE_NAMES[:12] + ["accion"]
@@ -347,28 +338,37 @@ class Juego:
 
         return f"Guardados {CSV_NAME} y datos_esquivar_mlp.csv ({len(self.datos)} filas)."
 
-    # ---- entrenamiento y decisión con Árbol de Decisión y MLP ----
     def entrenar_modelo(self) -> str:
-        if len(self.datos) < 10:
-            return "Juega en Manual primero (mínimo 10 datos)."
-        X = [self._sample_a_x(s) for s in self.datos]
+        if len(self.datos) < 500:
+            return "Se requieren minimo 100 datos"
+        X = [self._entradas_ia(s) for s in self.datos]
         y = [s.accion for s in self.datos]
 
-        self.modelo_arbol = DecisionTreeClassifier(max_depth=8, random_state=42)
+        self.modelo_arbol = DecisionTreeClassifier(
+            max_depth=5, 
+            min_samples_leaf=10,
+            random_state=42,
+        )
         self.modelo_arbol.fit(X, y)
 
         self.scaler_mlp = StandardScaler()
         X_scaled = self.scaler_mlp.fit_transform(X)
-        self.modelo_mlp = MLPClassifier(hidden_layer_sizes=(32, 16), max_iter=500, random_state=42)
+        self.modelo_mlp = MLPClassifier(
+            hidden_layer_sizes=(16, 16), 
+            max_iter=500, 
+            random_state=42,
+            solver="adam",
+            alpha=0.5)
         self.modelo_mlp.fit(X_scaled, y)
 
         self.modelo_entrenado = True
         return f"Entrenados Árbol y MLP con {len(self.datos)} datos."
 
+
     def decision_auto(self) -> Tuple[int, int]:
         if not self.modelo_entrenado:
             return 0, 0
-        x = [self._sample_a_x(self.construir_sample(0, 0))]
+        x = [self._entradas_ia(self.construir_sample(0, 0))]
         if self.tipo_modelo == "mlp" and self.modelo_mlp and self.scaler_mlp:
             accion = int(self.modelo_mlp.predict(self.scaler_mlp.transform(x))[0])
         elif self.modelo_arbol:
@@ -385,9 +385,10 @@ class Juego:
 
         lineas = [
             "M — Manual (reinicia dataset)",
-            "A — Auto (juega con el modelo elegido abajo)",
-            "T — Entrenar (Árbol de Decisión y MLP)",
-            "C — Exportar CSV (crudo y normalizado)",
+            "1 — Auto (Árbol de Decisión)",
+            "2 — Auto (MLP)",
+            "T — Entrenar",
+            "C — Exportar CSV",
             "F — Fullscreen",
             "Q — Salir",
             "",
@@ -398,23 +399,7 @@ class Juego:
             self.pantalla.blit(self.fuente_chica.render(op, True, self.BLANCO), (x0, y))
             y += self.fuente_chica.get_linesize() + 4
 
-        # Botones extra para elegir con cuál modelo se mueve el personaje
-        bw, bh = int(260 * self.scale), int(42 * self.scale)
-        self.btn_arbol = pygame.Rect(x0, y, bw, bh)
-        self.btn_mlp = pygame.Rect(x0 + bw + int(20 * self.scale), y, bw, bh)
-        for rect, clave, texto in (
-            (self.btn_arbol, "arbol", "[1] Mover con: Árbol"),
-            (self.btn_mlp, "mlp", "[2] Mover con: MLP"),
-        ):
-            activo = self.tipo_modelo == clave
-            color_fondo = (40, 130, 70) if activo else (50, 50, 60)
-            color_borde = self.AMARILLO if activo else self.GRIS
-            pygame.draw.rect(self.pantalla, color_fondo, rect, border_radius=6)
-            pygame.draw.rect(self.pantalla, color_borde, rect, 2, border_radius=6)
-            lbl = self.fuente_chica.render(texto, True, self.BLANCO)
-            self.pantalla.blit(lbl, lbl.get_rect(center=rect.center))
-        y += bh + 14
-
+        y += 10
         self.pantalla.blit(
             self.fuente_chica.render(f"Memoria: {len(self.datos)}", True, self.GRIS),
             (x0, y),
@@ -435,13 +420,6 @@ class Juego:
                 if e.type == pygame.QUIT:
                     self.corriendo = False
                     esperando = False
-                elif e.type == pygame.MOUSEBUTTONDOWN and e.button == 1:
-                    if self.btn_arbol.collidepoint(e.pos):
-                        self.tipo_modelo = "arbol"
-                        msg = "Modelo elegido: Árbol de Decisión"
-                    elif self.btn_mlp.collidepoint(e.pos):
-                        self.tipo_modelo = "mlp"
-                        msg = "Modelo elegido: Perceptrón Multicapa (MLP)"
                 elif e.type == pygame.KEYDOWN:
                     if e.key == pygame.K_m:
                         self.modo_auto = False
@@ -453,14 +431,8 @@ class Juego:
                         self.colisiones = 0
                         self._reset()
                         esperando = False
-                    elif e.key == pygame.K_1:
-                        self.tipo_modelo = "arbol"
-                        msg = "Modelo elegido: Árbol de Decisión"
-                    elif e.key == pygame.K_2:
-                        self.tipo_modelo = "mlp"
-                        msg = "Modelo elegido: Perceptrón Multicapa (MLP)"
-                    elif e.key == pygame.K_a:
-                        # Entra a auto aunque esté vacío: verán que no se mueve hasta implementarlo
+                    elif e.key in (pygame.K_1, pygame.K_2):
+                        self.tipo_modelo = "arbol" if e.key == pygame.K_1 else "mlp"
                         self.modo_auto = True
                         self._reset()
                         esperando = False

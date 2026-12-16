@@ -1,0 +1,11 @@
+{
+  "clases": [
+    "incendio",
+    "inundacion",
+    "terremoto",
+    "tornado",
+    "tsunami"
+  ],
+  "img_h": 21,
+  "img_w": 28
+}

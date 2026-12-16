@@ -1,0 +1,12 @@
+# torch se instala aparte (versión CPU o CUDA), ver README.md
+diffusers==0.43.0   # debe coincidir con codigo/train_text_to_image_lora.py
+transformers
+accelerate
+tensorboard
+peft
+datasets
+huggingface_hub
+safetensors
+gradio
+pillow
+requests
